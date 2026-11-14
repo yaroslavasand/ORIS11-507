@@ -1,16 +1,12 @@
-﻿using System.Diagnostics;
-using MyHttpServer.Configuration;
-using MyHttpServer.Core;
+using System.Diagnostics;
+using MyHttpServer.Framework;
 
 try
 {
-    Settings settings = Settings.Instance;
-
-    using var server = new HttpServer(settings.Server);
+    using var server = new HttpServer();
 
     Task serverTask = server.StartAsync();
 
-    
     if (serverTask.IsCompleted)
     {
         await serverTask;
@@ -28,12 +24,10 @@ try
         catch (Exception ex)
         {
             Console.WriteLine(
-                $"Не удалось открыть браузер: {ex.Message}"
-            );
+                $"Не удалось открыть браузер: {ex.Message}");
 
             Console.WriteLine(
-                $"Откройте адрес вручную: {server.Address}"
-            );
+                $"Откройте адрес вручную: {server.Address}");
         }
 
         while (!serverTask.IsCompleted)
@@ -50,8 +44,7 @@ try
             }
 
             Console.WriteLine(
-                "Введите stop для остановки сервера."
-            );
+                "Введите stop для остановки сервера.");
         }
 
         await serverTask;

@@ -1,69 +1,108 @@
-using MyHttpServer.Framework;
+using MyHttpServer.Framework.Attributes;
+using MyHttpServer.Framework.Controllers;
+using MyHttpServer.Framework.Results;
+using MyHttpServer.Services;
 
 namespace MyHttpServer.Controllers;
 
-[HttpController("auth")]
-public sealed class AuthController : ControllerBase
+[Controller]
+public sealed class AuthController : BaseController
 {
-    // GET /connection/auth/login
-    [HttpGET("login")]
-    public async Task<HttpResult> LoginPage()
-    {
-        
-        Console.WriteLine(
-            $"Открытие формы: {Context.Request.HttpMethod} " +
-            Context.Request.RawUrl
-        );
+    private readonly IEmailService _emailService;
 
+    public AuthController()
+        : this(new EmailService())
+    {
+    }
+
+    public AuthController(IEmailService emailService)
+    {
+        _emailService = emailService;
+    }
+
+    [Get]
+    public IHttpResult LoginPage()
+    {
         string path = Path.Combine(
             AppContext.BaseDirectory,
             "static",
             "login-page",
-            "login.html"
-        );
+            "login.html");
 
-        return await HttpResult.FileAsync(path);
+        return new FileResult(path);
     }
 
-    // POST /connection/auth/login
-    [HttpPOST("login")]
-    public HttpResult Login(string email, string password)
+    [Post]
+    public IHttpResult Login(string email, string password)
     {
         if (string.IsNullOrWhiteSpace(email) ||
             string.IsNullOrWhiteSpace(password))
         {
-            return HttpResult.Text(
+            return Text(
                 "Email и пароль не должны быть пустыми.",
-                400
-            );
+                400);
         }
 
+        Console.WriteLine(
+            $"Метод запроса: {Context.Request.HttpMethod}");
 
         Console.WriteLine(
-            $"Метод запроса: {Context.Request.HttpMethod}"
-        );
-
-        Console.WriteLine(
-            $"Адрес запроса: {Context.Request.RawUrl}"
-        );
-
+            $"Адрес запроса: {Context.Request.RawUrl}");
 
         Console.WriteLine($"Email: {email}");
         Console.WriteLine($"Пароль: {password}");
 
-        return HttpResult.Html("""
-                               <!DOCTYPE html>
-                               <html lang="ru">
-                               <head>
-                                   <meta charset="utf-8">
-                                   <title>Данные получены</title>
-                               </head>
-                               <body>
-                                   <h1>Данные получены сервером</h1>
-                                   <p>Учебные значения выведены в консоль.</p>
-                                   <a href="login">Вернуться к форме</a>
-                               </body>
-                               </html>
-                               """);
+        return Html("""
+            <!DOCTYPE html>
+            <html lang="ru">
+            <head>
+                <meta charset="utf-8">
+                <title>Данные получены</title>
+            </head>
+            <body>
+                <h1>Данные получены сервером</h1>
+                <p>Учебные значения выведены в консоль.</p>
+                <a href="loginpage">Вернуться к форме</a>
+            </body>
+            </html>
+            """);
+    }
+
+    [Post]
+    public async Task<IHttpResult> SendEmail(
+        string demoUser,
+        string message)
+    {
+        if (string.IsNullOrWhiteSpace(demoUser) ||
+            string.IsNullOrWhiteSpace(message))
+        {
+            return Json(new
+            {
+                success = false,
+                message = "Заполните обязательные поля."
+            }, 400);
+        }
+
+        try
+        {
+            await _emailService.SendMessageAsync(demoUser, message);
+
+            return Json(new
+            {
+                success = true,
+                message = "Сообщение отправлено"
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(
+                $"[AuthController] Ошибка отправки: {ex.Message}");
+
+            return Json(new
+            {
+                success = false,
+                message = "Не удалось отправить сообщение"
+            }, 500);
+        }
     }
 }

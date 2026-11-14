@@ -1,7 +1,6 @@
 {
-  "Server": {
-    "Host": "127.0.0.1",
-    "Port": 8888,
-    "Path": "connection/"
-  }
+  "Host": "127.0.0.1",
+  "Port": 8888,
+  "Path": "connection",
+  "PublicDirectoryPath": "static"
 }

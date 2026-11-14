@@ -1,25 +1,35 @@
 using System.Net.Mail;
-using MyHttpServer.Framework;
+using MyHttpServer.Framework.Attributes;
+using MyHttpServer.Framework.Controllers;
+using MyHttpServer.Framework.Results;
 using MyHttpServer.Services;
 
 namespace MyHttpServer.Controllers;
 
-[HttpController("home-work")]
-public sealed class HomeworkController : ControllerBase
+[Controller]
+public sealed class HomeworkController : BaseController
 {
-    private readonly EmailService _emailService = new();
+    private readonly IEmailService _emailService;
 
-    // GET /connection/home-work/send?to=адрес_получателя
-    [HttpGET("send")]
-    public async Task<HttpResult> Send(string to)
+    public HomeworkController()
+        : this(new EmailService())
+    {
+    }
+
+    public HomeworkController(IEmailService emailService)
+    {
+        _emailService = emailService;
+    }
+
+    [Get]
+    public async Task<IHttpResult> Send(string to)
     {
         if (string.IsNullOrWhiteSpace(to) ||
             !MailAddress.TryCreate(to, out var recipient))
         {
-            return HttpResult.Text(
+            return Text(
                 "Некорректная почта получателя.",
-                400
-            );
+                400);
         }
 
         string archivePath =
@@ -30,29 +40,25 @@ public sealed class HomeworkController : ControllerBase
         {
             Console.WriteLine(
                 $"[HomeworkController] Запрос отправки " +
-                $"для {recipient.Address}."
-            );
+                $"для {recipient.Address}.");
 
             string result = await _emailService.SendHomeworkAsync(
                 recipient.Address,
-                archivePath
-            );
+                archivePath);
 
-            return HttpResult.Text(result);
+            return Text(result);
         }
         catch (Exception ex)
         {
             Console.WriteLine(
-                $"[HomeworkController] Ошибка: {ex.Message}"
-            );
+                $"[HomeworkController] Ошибка: {ex.Message}");
 
-            return HttpResult.Text(
+            return Text(
                 "Не удалось подтвердить отправку. " +
                 "Проверьте консоль сервера. " +
                 "Если сетевая попытка уже начиналась, " +
                 "повторная отправка запрещена до перезапуска.",
-                500
-            );
+                500);
         }
     }
 }
