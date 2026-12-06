@@ -1,0 +1,7 @@
+{
+  "Host": "127.0.0.1",
+  "Port": 8888,
+  "Path": "connection",
+  "PublicDirectoryPath": "static",
+  "ConnectionString": "Server=localhost\\SQLEXPRESS;Database=OrisDb;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;"
+}
