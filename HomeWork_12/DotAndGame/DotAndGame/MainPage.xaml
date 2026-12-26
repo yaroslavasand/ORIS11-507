@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="DotAndGame.MainPage"
+    Title="DotAndGame">
+
+    <Grid Padding="20">
+
+        <VerticalStackLayout
+            x:Name="LoginLayout"
+            Spacing="15"
+            VerticalOptions="Center">
+
+            <Label
+                Text="DotAndGame"
+                FontSize="28"
+                FontAttributes="Bold"
+                HorizontalOptions="Center" />
+
+            <Entry
+                x:Name="UserNameEntry"
+                Placeholder="Введите ваше имя" />
+
+            <Button
+                Text="Подключиться"
+                Clicked="ConnectButton_Clicked" />
+
+        </VerticalStackLayout>
+
+        <Grid
+            x:Name="GameLayout"
+            IsVisible="False"
+            RowDefinitions="Auto,*"
+            RowSpacing="10">
+
+            <Label
+                x:Name="UserNameLabel"
+                Grid.Row="0"
+                FontSize="20"
+                FontAttributes="Bold" />
+
+            <Grid
+                Grid.Row="1"
+                ColumnDefinitions="2*,*"
+                ColumnSpacing="10">
+
+                <GraphicsView
+                    x:Name="GameGraphicsView"
+                    Grid.Column="0"
+                    BackgroundColor="White"
+                    StartInteraction="GameGraphicsView_StartInteraction" />
+
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    Spacing="10">
+
+                    <Label
+                        Text="Игроки"
+                        FontSize="20"
+                        FontAttributes="Bold" />
+
+                    <CollectionView
+                        x:Name="PlayersCollectionView">
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <HorizontalStackLayout
+                                    Spacing="8"
+                                    Padding="5">
+
+                                    <BoxView
+                                        Color="{Binding Color}"
+                                        WidthRequest="16"
+                                        HeightRequest="16"
+                                        CornerRadius="8"
+                                        VerticalOptions="Center" />
+
+                                    <Label
+                                        Text="{Binding Name}"
+                                        FontSize="16"
+                                        VerticalOptions="Center" />
+
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                    </CollectionView>
+
+                </VerticalStackLayout>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>
